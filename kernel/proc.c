@@ -161,6 +161,9 @@ freeproc(struct proc *p)
   if(p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
+  if(p->path)
+    kfree((void*)p->path);
+  p->path = 0;
   p->sz = 0;
   p->pid = 0;
   p->parent = 0;
@@ -223,6 +226,10 @@ userinit(void)
 
   p = allocproc();
   initproc = p;
+  
+  // allocate and initialize the path
+  p->path = kalloc();
+  safestrcpy(p->path, "/", PGSIZE);
   
   p->cwd = namei("/");
 
@@ -287,6 +294,9 @@ kfork(void)
     if(p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
+
+  np->path = kalloc();
+  safestrcpy(np->path, p->path, PGSIZE);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 

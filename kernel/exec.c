@@ -35,12 +35,30 @@ kexec(char *path, char **argv)
   pagetable_t pagetable = 0, oldpagetable;
   struct proc *p = myproc();
 
+  char path_buf[MAXPATH];
+
   begin_op();
 
-  // Open the executable file.
-  if((ip = namei(path)) == 0){
-    end_op();
-    return -1;
+  if(strchr(path, '/') == 0) {
+    // It's a command, search in PATH
+    safestrcpy(path_buf, p->path, MAXPATH);
+    int len = strlen(path_buf);
+    if(len > 0 && path_buf[len-1] != '/'){
+        path_buf[len] = '/';
+        len++;
+    }
+    safestrcpy(path_buf + len, path, MAXPATH - len);
+    
+    if((ip = namei(path_buf)) == 0){
+      end_op();
+      return -1;
+    }
+    path = path_buf;
+  } else {
+    if((ip = namei(path)) == 0){
+      end_op();
+      return -1;
+    }
   }
   ilock(ip);
 

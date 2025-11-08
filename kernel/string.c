@@ -105,3 +105,14 @@ strlen(const char *s)
   return n;
 }
 
+char*
+strchr(const char *s, int c)
+{
+  for(; *s; s++)
+    if(*s == c)
+      return (char*)s;
+  if(c == 0)
+    return (char*)s;
+  return 0;
+}
+
